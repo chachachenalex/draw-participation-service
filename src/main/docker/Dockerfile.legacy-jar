@@ -1,0 +1,18 @@
+####
+# Standard Quarkus Legacy JAR Dockerfile
+# Build the legacy JAR first with: ./mvnw package -Dquarkus.package.jar.type=legacy-jar
+# Then build the image with: docker build -f src/main/docker/Dockerfile.legacy-jar -t fdj/draw-participation-service-legacy .
+####
+FROM ://redhat.com
+
+ENV LANGUAGE='en_US:en'
+
+COPY --chown=185 target/lib/* /deployments/lib/
+COPY --chown=185 target/*-runner.jar /deployments/app.jar
+
+EXPOSE 8080
+USER 185
+ENV JAVA_OPTS_APPEND="-Dquarkus.http.host=0.0.0.0 -Djava.util.logging.manager=org.jboss.logmanager.LogManager"
+ENV JAVA_APP_JAR="/deployments/app.jar"
+
+ENTRYPOINT [ "/opt/jboss/container/java/run/run-java.sh" ]
